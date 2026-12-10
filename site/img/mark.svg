@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- The app icon drawn flat for small sizes (nav, favicon): no shadows, no faint lines, slightly heavier strokes -->
+  <rect width="1024" height="1024" rx="230" fill="#008943"/>
+  <path d="M242 229H782V795L748 773L714 795L680 773L646 795L612 773L578 795L544 773L510 795L476 773L442 795L408 773L374 795L340 773L306 795L242 753Z" fill="#FFFFFF"/>
+  <g fill="none" stroke="#007A3B" stroke-linecap="round">
+    <path d="M354 650L670 392" stroke-width="84"/>
+    <circle cx="414" cy="431" r="62" stroke-width="58"/>
+    <circle cx="610" cy="629" r="62" stroke-width="58"/>
+  </g>
+</svg>

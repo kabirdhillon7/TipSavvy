@@ -7,6 +7,7 @@ The site's home page, privacy policy and support page. It's plain HTML with no b
 - Screenshots in `img/` are the iPhone captures from `AppStoreScreenshots/captures/iphone/`, 660 px wide. Keep them straight. After re-shooting the App Store screenshots, update them with:
   `for n in 01-enter-the-bill 02-pick-the-tip 03-split-it-fairly 04-save-it; do sips -s format jpeg -s formatOptions 85 --resampleWidth 660 AppStoreScreenshots/captures/iphone/$n.png --out site/img/$n.jpg; done`
 - `img/app-store-badge.svg` is Apple's official badge. Don't change it.
+- `img/mark.svg` and `img/apple-touch-icon.png` are the app icon drawn flat for small sizes (no shadows or faint lines, which blur below about 64 px). Use them for the nav, favicon and home screen icon, not the full App Store artwork.
 - Headings use `ui-rounded`, which is SF Pro Rounded on Apple devices. SF Pro Rounded can't be put on a website, so there are no font files.
 - Privacy wording on the home page quotes `docs/privacy-policy.md`. If the policy changes, change the quotes too.
 - To preview, run `python3 -m http.server 8787` in this folder and open http://127.0.0.1:8787.
