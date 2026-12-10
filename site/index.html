@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TipSavvy: Tip & Split Bills Fast</title>
+<meta name="description" content="TipSavvy works out the tip and splits the bill on your iPhone. No account, and no third-party analytics or crash reporting.">
+<meta name="apple-itunes-app" content="app-id=6449447909">
+<meta name="theme-color" content="#F1F4F1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111412" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="img/icon.svg">
+<link rel="apple-touch-icon" href="img/icon.svg">
+<style>
+/* IDEA   a receipt that does the math, so everyone pays their fair share (docs/brand.md)
+   PICTURE receipt paper with a torn edge, like the icon; a live receipt in the hero
+   COLOR  green-grey surface, white paper, ink figures; green only on what you can tap
+   TYPE   ui-rounded (SF Pro Rounded on Apple devices) for headings, system for text. No web fonts.
+   Nothing is tilted: screenshots stay straight. */
+:root{color-scheme:light dark;--bg:#F1F4F1;--card:#FFFFFF;--ink:#17201A;--soft:#5F6863;--accent:#007F3D;--on-accent:#FFFFFF;--tint:rgb(0 127 61 / .1);--rule:rgb(23 32 26 / .12);--shadow:rgb(4 31 14 / .16);--bezel:#0E1410}
+@media(prefers-color-scheme:dark){:root{--bg:#111412;--card:#1B1F1C;--ink:#E8ECE9;--soft:#A0A8A2;--accent:#21985C;--on-accent:#0B1A10;--tint:rgb(33 152 92 / .16);--rule:rgb(232 236 233 / .12);--shadow:rgb(4 31 14 / .6);--bezel:#2A302C}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:.22em}
+img{max-width:100%;display:block}
+h1,h2,h3{font-family:ui-rounded,system-ui,sans-serif;font-weight:800;line-height:1.08;letter-spacing:-.01em;text-wrap:balance;margin:0}
+a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.wrap{max-width:1120px;margin-inline:auto;padding-inline:max(5vw,16px)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:14px}
+.mark{display:flex;align-items:center;gap:10px;font:800 21px ui-rounded,system-ui,sans-serif;color:var(--ink);text-decoration:none}
+.mark img{width:36px;height:36px;border-radius:9px}
+.top ul{display:flex;gap:4px 20px;list-style:none;margin:0;padding:0}
+.top ul a{display:block;padding:10px 0;font-weight:600;font-size:15px;text-decoration:none}
+
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(32px,6vw,88px);align-items:center;padding-block:clamp(28px,6vw,80px) clamp(48px,7vw,96px)}
+.hero h1{font-size:clamp(52px,8vw,88px)}
+.lede{font-size:clamp(20px,2.4vw,25px);margin:16px 0 28px;max-width:24ch}
+/* Apple's badge, unaltered, at least 40px tall with clear space around it */
+.store{display:inline-block;border-radius:8px}
+.store img{height:52px;width:auto}
+.needs{margin:14px 0 0;font-size:15px;color:var(--soft)}
+
+/* A receipt: torn zigzag bottom edge, like the app icon. The shadow sits on a wrapper so the mask doesn't cut it off. */
+.paper{filter:drop-shadow(0 12px 26px var(--shadow))}
+.receipt{background:var(--card);border-radius:16px 16px 0 0;padding:26px 26px 44px;-webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/28px 100%;mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/28px 100%}
+.demo{width:min(100%,400px);justify-self:center}
+.demo .head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;color:var(--soft);font-size:15px}
+.demo .lead{margin:6px 0 2px;font:800 clamp(48px,6vw,60px)/1 ui-rounded,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.demo .sub{color:var(--soft);font-size:15px;margin:0}
+.demo dl{margin:18px 0 0;border-top:2px dashed var(--rule);padding-top:12px}
+.demo dl div{display:flex;justify-content:space-between;gap:12px;padding:5px 0;font-variant-numeric:tabular-nums}
+.demo dt{color:var(--soft)}
+.demo dd{margin:0;font-weight:600}
+.demo dl div.total{border-top:2px dashed var(--rule);margin-top:6px;padding-top:11px;font-size:19px}
+.demo dl div.total dt{color:var(--ink);font-weight:600}
+.demo fieldset{border:0;margin:18px 0 0;padding:0}
+.demo legend{padding:0;margin-bottom:8px;font-size:15px;color:var(--soft)}
+.tips,.modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.modes{grid-template-columns:repeat(3,minmax(0,1fr))}
+.tips button,.modes button,.people button{min-height:44px;border-radius:12px;border:1.5px solid var(--accent);background:transparent;color:var(--accent);font:600 17px -apple-system,system-ui,sans-serif;cursor:pointer;font-variant-numeric:tabular-nums}
+.tips button[aria-pressed=true],.modes button[aria-pressed=true]{background:var(--accent);color:var(--on-accent)}
+.people{display:flex;align-items:center;gap:14px}
+.people button{width:44px;border-radius:50%;font-size:22px;line-height:1}
+.people button:disabled{border-color:var(--rule);color:var(--soft);cursor:default}
+.people output{min-width:5.5em;text-align:center;font-weight:600;font-variant-numeric:tabular-nums}
+.why{margin:8px 0 0;font-size:13px;color:var(--soft);min-height:1.4em}
+.sample{margin:14px 0 0;font-size:13px;color:var(--soft)}
+/* The receipt prints in when the page opens, and a figure settles when it changes */
+.receipt{animation:print .9s .15s cubic-bezier(.2,.8,.2,1) both}
+@keyframes print{from{clip-path:inset(0 0 100% 0);translate:0 -18px}to{clip-path:inset(0 0 -20px 0);translate:0 0}}
+.tick{animation:tick .28s ease-out}
+@keyframes tick{from{opacity:.35;translate:0 5px}to{opacity:1;translate:0 0}}
+
+.band{padding-block:clamp(48px,7vw,96px)}
+.screens{border-top:2px dashed var(--rule)}
+.screens h2,.private h2{font-size:clamp(32px,4.4vw,48px);text-align:center}
+.shots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));max-width:960px;margin-inline:auto!important;gap:clamp(16px,3vw,40px);margin:clamp(32px,5vw,56px) 0 0;padding:0;list-style:none}
+.shots li{display:grid;justify-items:center;gap:16px;text-align:center}
+.phone{width:min(100%,280px);transition:translate .25s;border-radius:clamp(26px,3.6vw,38px);padding:clamp(5px,.7vw,8px);background:var(--bezel);box-shadow:0 16px 30px var(--shadow)}
+.phone img{width:100%;height:auto;border-radius:clamp(21px,3vw,31px)}
+.phone:hover{translate:0 -6px}
+.shots h3{font-size:clamp(22px,2.2vw,28px)}
+.saved{border-top:2px dashed var(--rule)}
+.saved .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(28px,6vw,96px);align-items:center;max-width:960px}
+.saved .phone{justify-self:center;width:min(100%,300px)}
+.saved h2{font-size:clamp(36px,5vw,56px)}
+.saved p{margin:14px 0 0;max-width:40ch;font-size:19px;color:var(--soft)}
+.saved ul{margin:20px 0 0;padding:0;list-style:none;display:grid;gap:10px}
+.saved li{display:flex;gap:12px;align-items:baseline;font-size:17px}
+.saved li::before{content:"";flex:none;width:12px;height:2px;background:var(--ink);translate:0 -4px}
+
+.private{background:var(--card);border-block:1px solid var(--rule)}
+.private .lede{margin:14px auto 0;text-align:center;max-width:40ch;font-size:19px;color:var(--soft)}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,3vw,32px);list-style:none;margin:clamp(28px,4vw,48px) 0 0;padding:0}
+.facts li{background:var(--bg);border-radius:16px;padding:22px 24px}
+.facts h3{font-size:22px;display:flex;align-items:center;gap:10px}
+.facts svg{flex:none;width:26px;height:26px;stroke:var(--ink);stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.facts p{margin:8px 0 0;color:var(--soft)}
+.private .more{text-align:center;margin:32px 0 0}
+.pill{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 22px;border-radius:999px;border:1.5px solid var(--accent);color:var(--accent);font-weight:600;text-decoration:none;transition:background .2s}
+.pill:hover{background:var(--tint)}
+.pill svg{width:16px;height:16px;stroke:currentColor;stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+
+.foot{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between;align-items:center;padding-block:28px 40px;font-size:15px;color:var(--soft)}
+.foot ul{display:flex;flex-wrap:wrap;gap:4px 20px;list-style:none;margin:0;padding:0}
+.foot a{font-weight:600;text-decoration:none}
+.foot a:hover,.top ul a:hover{text-decoration:underline}
+
+@media(max-width:860px){.hero,.saved .wrap{grid-template-columns:minmax(0,1fr)}.saved .phone{order:2}.shots{grid-template-columns:minmax(0,1fr);row-gap:48px}.shots .phone{width:min(76%,280px)}.facts{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:420px){.mark span{display:none}.tips button,.modes button{font-size:15px}}
+@media(prefers-reduced-motion:reduce){.receipt,.tick{animation:none}.phone,.phone:hover{transition:none;translate:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="top" aria-label="Main">
+    <a class="mark" href="./"><img src="img/icon.svg" alt=""><span>TipSavvy</span></a>
+    <ul><li><a href="privacy.html">Privacy</a></li><li><a href="support.html">Support</a></li></ul>
+  </nav>
+</div>
+
+<main>
+  <section class="wrap hero" aria-labelledby="name">
+    <div>
+      <h1 id="name">TipSavvy</h1>
+      <p class="lede">A receipt that does the math, so everyone pays their fair share.</p>
+      <a class="store" href="https://apps.apple.com/app/tipsavvy/id6449447909"><img src="img/app-store-badge.svg" width="156" height="52" alt="Download on the App Store"></a>
+      <p class="needs">Free for iPhone. Requires iOS 16 or later.</p>
+    </div>
+
+    <div class="demo paper">
+      <form class="receipt" id="demo" aria-label="Try the math on a sample bill" onsubmit="return false">
+        <div class="head"><span id="leadTitle">Each person pays</span><span>Sample bill</span></div>
+        <p class="lead" id="lead" aria-live="polite">$35.00</p>
+        <p class="sub" id="leadSub">Total $105.00 with tip</p>
+        <dl>
+          <div><dt>Subtotal</dt><dd id="bill">$86.40</dd></div>
+          <div><dt id="tipTitle">Tip 20%</dt><dd id="tip">$17.28</dd></div>
+          <div class="total"><dt>Total with tip</dt><dd id="total">$105.00</dd></div>
+        </dl>
+        <p class="why" id="why">Rounded each person up from $34.56 to $35.00.</p>
+        <fieldset>
+          <legend>Tip</legend>
+          <div class="tips" id="tips">
+            <button type="button" data-tip="15" aria-pressed="false">15%</button>
+            <button type="button" data-tip="18" aria-pressed="false">18%</button>
+            <button type="button" data-tip="20" aria-pressed="true">20%</button>
+            <button type="button" data-tip="25" aria-pressed="false">25%</button>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Split</legend>
+          <div class="people">
+            <button type="button" id="fewer" aria-label="One fewer person">−</button>
+            <output id="count" aria-live="polite">3 people</output>
+            <button type="button" id="more" aria-label="One more person">+</button>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Rounding</legend>
+          <div class="modes" id="modes">
+            <button type="button" data-mode="exact" aria-pressed="false">Exact</button>
+            <button type="button" data-mode="total" aria-pressed="false">Total Up</button>
+            <button type="button" data-mode="person" aria-pressed="true">Person Up</button>
+          </div>
+        </fieldset>
+        <p class="sample">A sample bill. The app also adds tax and saves the bill.</p>
+      </form>
+    </div>
+  </section>
+
+  <section class="band screens" aria-labelledby="how">
+    <div class="wrap">
+      <h2 id="how">Tip and split in a few taps.</h2>
+      <ol class="shots">
+        <li><div class="phone"><img src="img/01-enter-the-bill.jpg" width="900" height="1955" alt="The calculator with an $86.40 bill typed in. The top shows $35.00 per person and $105.00 total with tip."></div><h3>Enter the bill,</h3></li>
+        <li><div class="phone"><img src="img/02-pick-the-tip.jpg" width="900" height="1955" alt="Tip options for a restaurant: 15, 18, 20 and 25 percent, each with its total. 20 percent is selected." loading="lazy"></div><h3>pick the tip,</h3></li>
+        <li><div class="phone"><img src="img/03-split-it-fairly.jpg" width="900" height="1955" alt="The bill split three ways, rounded up to $35.00 per person." loading="lazy"></div><h3>split it fairly,</h3></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="band saved" aria-labelledby="save">
+    <div class="wrap">
+      <div class="phone"><img src="img/04-save-it.jpg" width="900" height="1955" alt="Saved Tips, with $469.76 spent this month and a list of named bills, each with its date, tip and split." loading="lazy"></div>
+      <div>
+        <h2 id="save">and save it.</h2>
+        <p>Give a bill a name and a note, and it waits in Saved Tips for when someone asks what they owe.</p>
+        <ul>
+          <li>What you've spent this month, and how much of it was tip</li>
+          <li>Search by name or note</li>
+          <li>Use a saved bill again with one tap</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="band private" aria-labelledby="privacy">
+    <div class="wrap">
+      <h2 id="privacy">Your bills stay yours.</h2>
+      <p class="lede">From the TipSavvy privacy policy:</p>
+      <ul class="facts">
+        <li>
+          <h3><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/><path d="M3 3l18 18"/></svg>No account</h3>
+          <p>TipSavvy does not require you to create an account and does not ask for your name, email address, phone number, payment information, contacts, or location.</p>
+        </li>
+        <li>
+          <h3><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 18h4"/></svg>On your device</h3>
+          <p>Information you enter into the app, such as bill amounts, tip percentages, split amounts, and app settings, is stored on your device and is not collected by me.</p>
+        </li>
+        <li>
+          <h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>No analytics</h3>
+          <p>TipSavvy does not include third-party analytics or crash reporting.</p>
+        </li>
+      </ul>
+      <p class="more"><a class="pill" href="privacy.html">Read the privacy policy<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a></p>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap foot">
+  <span>© 2026 Kabir Dhillon</span>
+  <ul>
+    <li><a href="privacy.html">Privacy</a></li>
+    <li><a href="support.html">Support</a></li>
+    <li><a href="https://apps.apple.com/app/tipsavvy/id6449447909">App Store</a></li>
+  </ul>
+</footer>
+
+<script>
+// The hero receipt: the app's math for a sample bill, with its three rounding modes. No tax.
+(() => {
+  const bill = 86.40;
+  let tip = 20, people = 3, mode = "person";
+  const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+  const $ = id => document.getElementById(id);
+  const cents = n => Math.round(n * 100) / 100;
+  function set(id, text) {
+    const el = $(id);
+    if (el.textContent === text) return;
+    el.textContent = text;
+    el.classList.remove("tick"); void el.offsetWidth; el.classList.add("tick");
+  }
+  function render() {
+    const tipAmount = cents(bill * tip / 100);
+    const exact = cents(bill + tipAmount);
+    let total = exact, each = cents(exact / people), why = "";
+    if (mode === "total") {
+      total = Math.ceil(exact);
+      each = cents(total / people);
+      if (total !== exact) why = `Rounded the total up from ${money.format(exact)} to ${money.format(total)}.`;
+    } else if (mode === "person") {
+      const unrounded = cents(exact / people);
+      each = Math.ceil(unrounded);
+      total = each * people;
+      if (each !== unrounded) why = people > 1
+        ? `Rounded each person up from ${money.format(unrounded)} to ${money.format(each)}.`
+        : `Rounded the total up from ${money.format(exact)} to ${money.format(total)}.`;
+    }
+    $("tipTitle").textContent = `Tip ${tip}%`;
+    set("tip", money.format(tipAmount));
+    set("total", money.format(total));
+    if (people > 1) {
+      $("leadTitle").textContent = "Each person pays";
+      set("lead", money.format(each));
+      $("leadSub").textContent = `Total ${money.format(total)} with tip`;
+    } else {
+      $("leadTitle").textContent = "Total with tip";
+      set("lead", money.format(total));
+      $("leadSub").textContent = `Tip ${money.format(tipAmount)}`;
+    }
+    $("why").textContent = why;
+    $("count").textContent = people === 1 ? "1 person" : `${people} people`;
+    $("fewer").disabled = people <= 1;
+    $("more").disabled = people >= 12;
+    for (const b of document.querySelectorAll("#tips button")) b.setAttribute("aria-pressed", String(Number(b.dataset.tip) === tip));
+    for (const b of document.querySelectorAll("#modes button")) b.setAttribute("aria-pressed", String(b.dataset.mode === mode));
+  }
+  for (const b of document.querySelectorAll("#tips button")) b.addEventListener("click", () => { tip = Number(b.dataset.tip); render(); });
+  for (const b of document.querySelectorAll("#modes button")) b.addEventListener("click", () => { mode = b.dataset.mode; render(); });
+  $("fewer").addEventListener("click", () => { people = Math.max(1, people - 1); render(); });
+  $("more").addEventListener("click", () => { people = Math.min(12, people + 1); render(); });
+  render();
+})();
+</script>
+</body>
+</html>
