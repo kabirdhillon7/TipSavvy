@@ -188,26 +188,25 @@ struct SavedView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(String(localized: "Spent This Month"))
                         .font(.subheadline.weight(.medium))
-                        .foregroundStyle(Color.secondary)
+                        .foregroundStyle(Palette.secondaryText)
                     Text(insights.currentMonthTotalWithTip, format: .currency(code: localCurrency))
                         .font(.title.weight(.bold).monospacedDigit())
-                        .foregroundStyle(settings.selectedTheme.accentColor)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                     Text(String(localized: "\(insights.currentMonthTipTotal.formatted(.currency(code: localCurrency))) in tips"))
                         .font(.caption)
-                        .foregroundStyle(Color.secondary)
+                        .foregroundStyle(Palette.secondaryText)
                         .monospacedDigit()
                 }
 
                 Spacer(minLength: 8)
 
-                SpendingSparkline(entries: insights.monthlySpending, accentColor: settings.selectedTheme.accentColor)
+                SpendingSparkline(entries: insights.monthlySpending)
                     .frame(width: 84, height: 40)
 
                 Image(systemName: "chevron.right")
                     .font(.footnote.weight(.semibold))
-                    .foregroundStyle(Color(.tertiaryLabel))
+                    .foregroundStyle(Palette.secondaryText)
             }
             .padding(.vertical, 4)
             .contentShape(Rectangle())
@@ -244,6 +243,7 @@ struct SavedView: View {
             }
         }
         .listStyle(.insetGrouped)
+        .surfaceListBackground()
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.22), value: tips.map(\.objectID))
     }
 
@@ -278,7 +278,7 @@ struct SavedView: View {
             } label: {
                 Label(String(localized: "Use Again"), systemImage: "arrow.counterclockwise")
             }
-            .tint(.teal)
+            .tint(settings.selectedTheme.accentColor)
         }
         .swipeActions(edge: .trailing, allowsFullSwipe: true) {
             Button(role: .destructive) {
@@ -293,7 +293,7 @@ struct SavedView: View {
             } label: {
                 Label(String(localized: "Rename"), systemImage: "pencil")
             }
-            .tint(.blue)
+            .tint(Palette.neutralAction)
         }
         .accessibilityAction(named: String(localized: "Use Again")) { useAgain(tip) }
         .accessibilityAction(named: String(localized: "Rename")) { startRename(for: tip) }
@@ -324,7 +324,7 @@ struct SavedView: View {
                 }
             }
             .font(.subheadline)
-            .foregroundStyle(Color.secondary)
+            .foregroundStyle(Palette.secondaryText)
         }
         .padding(.vertical, 2)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -362,16 +362,16 @@ struct SavedView: View {
                     Image(systemName: "percent")
                         .fontWeight(.medium)
                         .font(.largeTitle)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Palette.secondaryText)
                     Text(title)
                         .fontWeight(.medium)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Palette.secondaryText)
                     startCalculationButton
                 }
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color(.systemGroupedBackground))
+        .background(Palette.surface)
         .accessibilityLabel(title)
         .transition(reduceMotion ? .identity : .opacity.combined(with: .scale(scale: 0.98)))
     }
@@ -382,13 +382,13 @@ struct SavedView: View {
         VStack(spacing: 10) {
             Image(systemName: "magnifyingglass")
                 .font(.largeTitle)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Palette.secondaryText)
                 .accessibilityHidden(true)
             Text(String(localized: "No Matching Tips"))
                 .font(.title3.weight(.semibold))
             Text(String(localized: "Try a different search or filter."))
                 .font(.subheadline)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Palette.secondaryText)
                 .multilineTextAlignment(.center)
             clearFiltersButton
                 .padding(.top, 6)
@@ -492,7 +492,7 @@ struct SavedInsightsDetailView: View {
                 .padding(18)
                 .padding(.bottom, 18)
             }
-            .background(Color(.systemGroupedBackground))
+            .background(Palette.surface)
             .navigationTitle(String(localized: "Saved Insights"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -516,9 +516,8 @@ struct SavedInsightsDetailView: View {
             if insights.monthlySpending.allSatisfy({ $0.totalSpent == 0 }) {
                 Text(String(localized: "Save tips to see your spending history."))
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Palette.secondaryText)
             } else {
-                let accentColor = settings.selectedTheme.accentColor
                 let currentMonth = insights.monthlySpending.last?.month
                 let average = insights.averageMonthlySpending
                 let peak = insights.monthlySpending.map(\.totalSpent).max() ?? 0
@@ -530,13 +529,13 @@ struct SavedInsightsDetailView: View {
                             y: .value(String(localized: "Spent"), entry.totalSpent),
                             width: .ratio(0.6)
                         )
-                        .foregroundStyle(entry.month == currentMonth ? accentColor : accentColor.opacity(0.35))
+                        .foregroundStyle(entry.month == currentMonth ? Color.primary.opacity(0.8) : Palette.secondaryText.opacity(0.4))
                         .cornerRadius(2)
                         .annotation(position: .top, spacing: 4) {
                             if entry.totalSpent > 0 {
                                 Text(entry.totalSpent, format: .currency(code: currencyCode).precision(.fractionLength(0)))
                                     .font(.caption2.weight(entry.month == currentMonth ? .bold : .regular).monospacedDigit())
-                                    .foregroundStyle(entry.month == currentMonth ? Color.primary : Color.secondary)
+                                    .foregroundStyle(entry.month == currentMonth ? Color.primary : Palette.secondaryText)
                             }
                         }
                     }
@@ -548,7 +547,7 @@ struct SavedInsightsDetailView: View {
                             .annotation(position: .bottom, alignment: .leading, spacing: 2) {
                                 Text(String(localized: "avg \(average.formatted(.currency(code: currencyCode).precision(.fractionLength(0))))"))
                                     .font(.caption2.monospacedDigit())
-                                    .foregroundStyle(.secondary)
+                                    .foregroundStyle(Palette.secondaryText)
                             }
                     }
                 }
@@ -566,7 +565,7 @@ struct SavedInsightsDetailView: View {
 
             Text(thisMonthSummary)
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Palette.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("Saved Insights This Month")
         }
@@ -623,7 +622,7 @@ struct SavedInsightsDetailView: View {
         VStack(alignment: .leading, spacing: 2) {
             Text(title)
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Palette.secondaryText)
             Text(value)
                 .font(.headline.monospacedDigit())
                 .foregroundStyle(.primary)
@@ -659,7 +658,7 @@ struct SavedInsightsDetailView: View {
             if let detail, !detail.isEmpty {
                 Text(detail)
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Palette.secondaryText)
                     .frame(maxWidth: .infinity, alignment: .trailing)
                     .accessibilityHidden(true)
             }
@@ -670,7 +669,6 @@ struct SavedInsightsDetailView: View {
 /// A word-sized bar chart: six months, no axes or labels, the current month emphasized.
 struct SpendingSparkline: View {
     let entries: [MonthlySpending]
-    let accentColor: Color
 
     var body: some View {
         let currentMonth = entries.last?.month
@@ -681,7 +679,7 @@ struct SpendingSparkline: View {
                     y: .value(String(localized: "Spent"), entry.totalSpent),
                     width: .ratio(0.62)
                 )
-                .foregroundStyle(entry.month == currentMonth ? accentColor : accentColor.opacity(0.3))
+                .foregroundStyle(entry.month == currentMonth ? Color.primary.opacity(0.8) : Palette.secondaryText.opacity(0.35))
                 .cornerRadius(1.5)
             }
             // A baseline keeps empty months visible as slots rather than gaps.
