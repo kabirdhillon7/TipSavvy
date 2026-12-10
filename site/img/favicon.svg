@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- The tab-size icon: a bigger receipt and a heavier percent sign than mark.svg, so it reads at 16 px -->
+  <rect width="1024" height="1024" rx="200" fill="#008943"/>
+  <polygon points="150 120 874 120 874 860 753 780 632 860 512 780 392 860 271 780 150 860" fill="#FFFFFF"/>
+  <g fill="none" stroke="#007A3B" stroke-linecap="round">
+    <path d="M340 700L684 320" stroke-width="120"/>
+    <circle cx="365" cy="360" r="93" stroke-width="70"/><circle cx="659" cy="664" r="93" stroke-width="70"/>
+  </g>
+</svg>
