@@ -53,7 +53,7 @@ build("docs/support.md", "site/support.html",
 # The page Cloudflare shows for an address that doesn't exist (wrangler.jsonc: not_found_handling).
 # It's served at whatever address was asked for, so its links start at the site root.
 root_template = (template.replace('src="img/', 'src="/img/').replace('href="img/', 'href="/img/')
-                 .replace('href="./"', 'href="/"')
+                 .replace('href="favicon.ico"', 'href="/favicon.ico"').replace('href="./"', 'href="/"')
                  .replace('href="privacy.html"', 'href="/privacy.html"').replace('href="support.html"', 'href="/support.html"'))
 (root / "site/404.html").write_text(
     root_template.replace("{{title}}", "Page not found")
