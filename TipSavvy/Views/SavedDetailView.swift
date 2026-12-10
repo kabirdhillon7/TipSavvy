@@ -52,7 +52,7 @@ struct SavedDetailView: View {
                 .padding(18)
                 .padding(.bottom, 18)
             }
-            .background(Color(.systemGroupedBackground))
+            .background(Palette.surface)
             .navigationTitle(String(localized: "Saved Tip Details"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -100,7 +100,7 @@ struct SavedDetailView: View {
             if let date = tip.date {
                 Text(date.formatted(dateFormatMMDDYYYY))
                     .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Palette.secondaryText)
                     .accessibilityLabel(String(localized: "Date"))
                     .accessibilityValue("\(date, format: dateFormatMMDDYYYY)")
             }
@@ -152,7 +152,7 @@ struct SavedDetailView: View {
             Spacer(minLength: 12)
             Text(value)
                 .font(emphasized ? .title2.weight(.bold) : .headline)
-                .foregroundStyle(emphasized ? accentColor : Color.primary)
+                .foregroundStyle(.primary)
                 .monospacedDigit()
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)

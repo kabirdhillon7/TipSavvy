@@ -99,6 +99,7 @@ Manual QA matrix:
 
 Supporting checklists:
 
+- [Brand and color rules](docs/brand.md)
 - [Accessibility verification](docs/AccessibilityChecklist.md)
 - [App Store screenshot plan](docs/AppStoreScreenshotPlan.md)
 - [Release checklist](docs/ReleaseChecklist.md)

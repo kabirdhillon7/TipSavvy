@@ -1,0 +1,11 @@
+// Cloudflare serves the website in site/ as static files. No code runs; see site/README.md.
+{
+  "name": "tipsavvy",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./site",
+    "not_found_handling": "404-page"
+  },
+  // Lets Cloudflare build a preview address for each branch with `npx wrangler preview`
+  "previews": {}
+}

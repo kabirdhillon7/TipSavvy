@@ -8,6 +8,24 @@
 import SwiftUI
 import UIKit
 
+/// The app's neutrals, from the asset catalog. Greys lean slightly toward the brand green
+/// and dark mode is a dark green-grey, never pure black. The accent comes from the
+/// selected `AppTheme` and is only for things that can be tapped. See docs/brand.md.
+enum Palette {
+    /// Screen backgrounds.
+    static let surface = Color("Surface")
+    /// Cards that sit on `surface`.
+    static let card = Color("Card")
+    /// Captions and secondary labels. System `.secondary` is 3.4:1 on white; this is 4.5:1 or more.
+    static let secondaryText = Color("SecondaryText")
+    /// Validation and error text. System red is 3.6:1 on white.
+    static let errorText = Color("ErrorText")
+    /// A tappable action that isn't the main one, such as Rename in a swipe.
+    static let neutralAction = Color("NeutralAction")
+    /// Every shadow, at a low opacity.
+    static let shadow = Color("InkShadow")
+}
+
 /// Shared corner radii so every container reads as one family.
 enum GlassRadius {
     /// Top-level section panels.
@@ -27,7 +45,7 @@ struct ContentCardModifier: ViewModifier {
     func body(content: Content) -> some View {
         let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
         content
-            .background(Color(.secondarySystemGroupedBackground), in: shape)
+            .background(Palette.card, in: shape)
             .overlay {
                 if let highlight {
                     shape.strokeBorder(highlight, lineWidth: 1.5)
@@ -63,7 +81,7 @@ struct FloatingGlassModifier<S: Shape>: ViewModifier {
             .overlay {
                 shape.stroke(.primary.opacity(colorSchemeContrast == .increased ? 0.45 : 0.12), lineWidth: 1)
             }
-            .shadow(color: .black.opacity(0.14), radius: 14, y: 6)
+            .shadow(color: Palette.shadow.opacity(0.16), radius: 14, y: 6)
     }
 }
 
@@ -128,7 +146,7 @@ struct SectionHeader: View {
     var body: some View {
         Text(title)
             .font(.subheadline.weight(.semibold))
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Palette.secondaryText)
             .accessibilityAddTraits(.isHeader)
     }
 }
@@ -153,6 +171,12 @@ extension View {
     /// An opaque card for content. `highlight` draws an accent edge, e.g. for focus.
     func contentCard(cornerRadius: CGFloat = GlassRadius.panel, highlight: Color? = nil) -> some View {
         modifier(ContentCardModifier(cornerRadius: cornerRadius, highlight: highlight))
+    }
+
+    /// The brand surface behind a List or Form, in place of the system grey (pure black in dark mode).
+    func surfaceListBackground() -> some View {
+        scrollContentBackground(.hidden)
+            .background(Palette.surface)
     }
 
     /// Liquid Glass for an element that floats above content.
@@ -243,7 +267,6 @@ struct MetricCard: View {
     let title: String
     let value: String
     var prominence: Prominence = .regular
-    var accentColor: Color? = nil
 
     enum Prominence: Equatable {
         case regular
@@ -254,10 +277,10 @@ struct MetricCard: View {
         VStack(alignment: .leading, spacing: 4) {
             Text(title)
                 .font(.subheadline)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Palette.secondaryText)
             Text(value)
                 .font(prominence == .primary ? .largeTitle.weight(.bold) : .title2.weight(.semibold))
-                .foregroundStyle(prominence == .primary ? (accentColor ?? .primary) : .primary)
+                .foregroundStyle(.primary)
                 .monospacedDigit()
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
@@ -295,7 +318,7 @@ struct InfoRow: View {
     private var titleView: some View {
         Text(title)
             .font(.subheadline.weight(.medium))
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Palette.secondaryText)
     }
 
     private var valueView: some View {
@@ -340,7 +363,7 @@ struct TipSavvyErrorBanner: View {
             Button(action: onDismiss) {
                 Image(systemName: "xmark")
                     .font(.caption.weight(.bold))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Palette.secondaryText)
                     .frame(width: 28, height: 28)
                     .background(.primary.opacity(colorSchemeContrast == .increased ? 0.12 : 0.06), in: Circle())
             }

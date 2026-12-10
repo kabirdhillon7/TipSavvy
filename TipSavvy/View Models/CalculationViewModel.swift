@@ -71,7 +71,7 @@ enum AppTheme: String, CaseIterable, Identifiable {
         }
     }
 
-    /// Light values pass WCAG AA (4.5:1) on white; dark values are lightened to pass on
+    /// Light values pass WCAG AA (4.5:1) on white and on `Palette.surface`; dark values are lightened to pass on
     /// dark grouped cards, the same way system colors shift in dark mode. Built once, so the
     /// same `Color` compares equal across renders and SwiftUI can skip unchanged views.
     var accentColor: Color {
@@ -79,7 +79,7 @@ enum AppTheme: String, CaseIterable, Identifiable {
     }
 
     private static let accentColors: [AppTheme: Color] = [
-        .green: adaptive(light: (0.000, 0.537, 0.263), dark: (0.130, 0.597, 0.359)),
+        .green: adaptive(light: (0.000, 0.498, 0.239), dark: (0.130, 0.597, 0.359)),
         .blue: adaptive(light: (0.000, 0.431, 0.820), dark: (0.190, 0.539, 0.854)),
         .pink: adaptive(light: (0.745, 0.118, 0.384), dark: (0.819, 0.374, 0.563)),
         .orange: adaptive(light: (0.741, 0.294, 0.000), dark: (0.790, 0.428, 0.190)),

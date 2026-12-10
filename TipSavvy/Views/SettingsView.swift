@@ -42,6 +42,7 @@ struct SettingsView: View {
                     .accessibilityIdentifier("Reset Preferences")
                 }
             }
+            .surfaceListBackground()
             .navigationTitle(String(localized: "Settings"))
             .sheet(isPresented: $showingPrivacyPolicy) {
                 privacyPolicySheet
@@ -66,7 +67,7 @@ struct SettingsView: View {
                     Spacer()
                     Text(settings.defaultTipPercentage.percentText)
                         .monospacedDigit()
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Palette.secondaryText)
                         .animatedTextChange(value: settings.defaultTipPercentage)
                 }
 
@@ -81,7 +82,7 @@ struct SettingsView: View {
                     Spacer()
                     Text("\(settings.defaultNumberOfPeople)")
                         .monospacedDigit()
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Palette.secondaryText)
                         .animatedTextChange(value: settings.defaultNumberOfPeople)
                 }
             }
@@ -209,7 +210,7 @@ struct SettingsView: View {
                 .foregroundStyle(.primary)
                 .padding(18)
             }
-            .background(Color(.systemGroupedBackground))
+            .background(Palette.surface)
             .navigationTitle(String(localized: "Privacy Policy"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -272,7 +273,7 @@ private struct ThemeOptionButton: View {
 
                 Text(theme.displayName)
                     .font(.caption2.weight(isSelected ? .semibold : .regular))
-                    .foregroundStyle(isSelected ? .primary : .secondary)
+                    .foregroundStyle(isSelected ? .primary : Palette.secondaryText)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
             }

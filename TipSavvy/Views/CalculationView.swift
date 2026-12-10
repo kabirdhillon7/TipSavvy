@@ -66,7 +66,7 @@ struct CalculationView: View {
                         .transition(reduceMotion ? .opacity : .move(edge: .top).combined(with: .opacity))
                 }
             }
-            .background(Color(.systemGroupedBackground))
+            .background(Palette.surface)
             .navigationTitle("TipSavvy")
             .toastOverlay(isPresented: dataErrorMessage != nil || successMessage != nil || viewModel.undoOffer != nil) {
                 if let dataErrorMessage {
@@ -175,7 +175,7 @@ struct CalculationView: View {
             if let roundingExplanation {
                 Text(roundingExplanation)
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Palette.secondaryText)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("Rounding Explanation")
             }
@@ -192,16 +192,14 @@ struct CalculationView: View {
     private var splitMetrics: some View {
         MetricCard(title: String(localized: "Per Person"),
                    value: viewModel.totalPerPerson.formatted(.currency(code: localCurrency)),
-                   prominence: .primary,
-                   accentColor: accentColor)
+                   prominence: .primary)
         totalMetric(prominence: .regular)
     }
 
     private func totalMetric(prominence: MetricCard.Prominence) -> some View {
         MetricCard(title: String(localized: "Total With Tip"),
                    value: viewModel.totalAmountWithTip.formatted(.currency(code: localCurrency)),
-                   prominence: prominence,
-                   accentColor: accentColor)
+                   prominence: prominence)
     }
 
     private var percentText: String {
@@ -240,17 +238,16 @@ struct CalculationView: View {
             VStack(alignment: .leading, spacing: 0) {
                 Text(leadTitle)
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Palette.secondaryText)
                 Text(lead, format: .currency(code: localCurrency))
                     .font(.title3.weight(.bold).monospacedDigit())
-                    .foregroundStyle(accentColor)
                     .animatedTextChange(value: lead)
             }
             Spacer(minLength: 12)
             VStack(alignment: .trailing, spacing: 0) {
                 Text(trailTitle + " · " + percentText)
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Palette.secondaryText)
                 Text(trail, format: .currency(code: localCurrency))
                     .font(.title3.weight(.semibold).monospacedDigit())
                     .animatedTextChange(value: trail)
@@ -287,7 +284,7 @@ struct CalculationView: View {
                 let isError = viewModel.billAmount != nil
                 Label(message, systemImage: isError ? "exclamationmark.circle.fill" : "info.circle")
                     .font(.footnote)
-                    .foregroundStyle(isError ? Color.red : Color.secondary)
+                    .foregroundStyle(isError ? Palette.errorText : Palette.secondaryText)
                     .accessibilityIdentifier("Bill Validation Message")
             }
 
@@ -320,7 +317,7 @@ struct CalculationView: View {
                     Spacer()
                     Image(systemName: "chevron.down")
                         .font(.caption.weight(.semibold))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Palette.secondaryText)
                         .rotationEffect(.degrees(showingTaxDetails ? 180 : 0))
                 }
                 .contentShape(Rectangle())
@@ -344,7 +341,7 @@ struct CalculationView: View {
                     VStack(alignment: .leading, spacing: 6) {
                         Text(String(localized: "Tip On"))
                             .font(.caption)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Palette.secondaryText)
                         Picker(String(localized: "Tip Basis"), selection: $viewModel.tipTaxBasis) {
                             ForEach(TipTaxBasis.allCases) { basis in
                                 Text(basis.title).tag(basis)
@@ -360,7 +357,7 @@ struct CalculationView: View {
                     if let message = viewModel.taxValidationMessage {
                         Label(message, systemImage: "exclamationmark.circle.fill")
                             .font(.footnote)
-                            .foregroundStyle(.red)
+                            .foregroundStyle(Palette.errorText)
                             .accessibilityIdentifier("Tax Validation Message")
                     }
                 }
@@ -398,7 +395,7 @@ struct CalculationView: View {
                 .animatedTextChange(value: viewModel.numberOfPeople)
             Text(viewModel.numberOfPeople == 1 ? String(localized: "Person") : String(localized: "People"))
                 .font(.subheadline)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Palette.secondaryText)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(String(localized: "Number of People"))
@@ -438,7 +435,7 @@ struct CalculationView: View {
                 HStack(alignment: .firstTextBaseline) {
                     Text(String(localized: "Custom"))
                         .font(.subheadline.weight(.medium))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Palette.secondaryText)
                     Spacer()
                     customTipText
                 }
@@ -450,7 +447,7 @@ struct CalculationView: View {
             VStack(alignment: .leading, spacing: 6) {
                 Text(String(localized: "Rounding"))
                     .font(.subheadline.weight(.medium))
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Palette.secondaryText)
 
                 Picker(String(localized: "Rounding"), selection: $viewModel.roundingMode) {
                     ForEach(RoundingMode.allCases) { mode in
@@ -530,7 +527,7 @@ struct CalculationView: View {
                     if let comparison {
                         Text(String(localized: "Tip \(comparison.tipAmount.formatted(.currency(code: localCurrency)))"))
                             .font(.caption)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Palette.secondaryText)
                             .monospacedDigit()
                     }
                 }
@@ -545,7 +542,7 @@ struct CalculationView: View {
                         if isSplit {
                             Text(String(localized: "\(comparison.totalPerPerson.formatted(.currency(code: localCurrency))) each"))
                                 .font(.caption)
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(Palette.secondaryText)
                                 .monospacedDigit()
                         }
                     }
@@ -583,7 +580,7 @@ struct CalculationView: View {
             : percentText
         return Text(text)
             .font(.headline.weight(isCustom ? .bold : .regular).monospacedDigit())
-            .foregroundStyle(isCustom ? accentColor : Color.secondary)
+            .foregroundStyle(isCustom ? Color.primary : Palette.secondaryText)
             .lineLimit(1)
             .animatedTextChange(value: text)
     }
@@ -699,6 +696,7 @@ struct CalculationView: View {
                     }
                 }
             }
+            .surfaceListBackground()
             .navigationTitle(String(localized: "Save Tip"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
